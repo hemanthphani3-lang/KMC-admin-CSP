@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && node -e \"const fs=require('fs');try{if(fs.existsSync('../../package.json')&&fs.existsSync('dist')){fs.rmSync('../../dist',{recursive:true,force:true});fs.cpSync('dist','../../dist',{recursive:true});}}catch{}\"",
+    "build": "tsc --noEmit && vite build && node -e \"const fs=require('fs'),p=require('path');const src=p.resolve('dist'),dst=p.resolve('../../dist');console.log('[build-sync]',{cwd:process.cwd(),hasSrc:fs.existsSync(src),hasRootPkg:fs.existsSync('../../package.json')});if(fs.existsSync('../../package.json')&&fs.existsSync(src)){try{fs.rmSync(dst,{recursive:true,force:true});fs.cpSync(src,dst,{recursive:true});console.log('[build-sync] mirrored to',dst);}catch(e){console.error('[build-sync] mirror warning:',e&&e.message?e.message:e);}}\"",
     "typecheck": "tsc --noEmit",
     "test": "vitest run src",
     "test:e2e": "playwright test",
