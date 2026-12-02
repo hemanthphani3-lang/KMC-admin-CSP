@@ -1,0 +1,91 @@
+name: KMC Clean City CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  web-and-packages:
+    name: Build, Typecheck & Test Packages + Admin Web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm run test
+
+  flutter-apps:
+    name: Analyze & Test Citizen + Staff Flutter Apps
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.44.6"
+          channel: "stable"
+      - name: Citizen App
+        working-directory: apps/citizen-app
+        run: |
+          flutter pub get
+          dart run build_runner build --delete-conflicting-outputs
+          flutter analyze
+          flutter test
+      - name: Staff App
+        working-directory: apps/staff-app
+        run: |
+          flutter pub get
+          dart run build_runner build --delete-conflicting-outputs
+          flutter analyze
+          flutter test
+
+  intelligence-api:
+    name: Test Optional FastAPI Service
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - working-directory: services/intelligence-api
+        run: |
+          python -m venv .venv
+          . .venv/bin/activate
+          pip install -r requirements.txt
+          pytest
+
+  secret-scan:
+    name: Zero-Firebase & Secret Guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify no service_role secrets, private keys, or Firebase SDKs exist in apps/ or packages/
+        run: |
+          if grep -rnE "SUPABASE_SERVICE_ROLE_KEY[[:space:]]*[:=][[:space:]]*['\"]?[A-Za-z0-9._-]{20,}|firebase_core|firebase_auth|firebase_messaging|cloud_firestore|firebase_storage|fcm\.googleapis\.com" apps/ packages/ --exclude-dir=node_modules --exclude-dir=.dart_tool --exclude-dir=dist --exclude-dir=build; then
+            echo "ERROR: Prohibited key or Firebase reference found!"
+            exit 1
+          fi
+          if git ls-files | grep -E '^\.env$|\.env\.local$|\.p8$|\.keystore$'; then
+            echo "ERROR: Secret file committed to git!"
+            exit 1
+          fi
+
+  supabase-pgtap:
+    name: Supabase Migrations & pgTAP Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start local Supabase & execute pgTAP suite
+        run: |
+          supabase start
+          supabase db reset
+          supabase test db

@@ -1,0 +1,47 @@
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.p8
+*.jks
+*.keystore
+key.properties
+
+# Dependencies & Caches
+node_modules/
+.npm/
+.turbo/
+dist/
+build/
+coverage/
+.vite/
+
+# Flutter & Dart
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+**/ios/Pods/
+**/android/.gradle/
+**/android/local.properties
+**/*.g.dart
+**/*.freezed.dart
+
+# Python / Intelligence API
+.venv/
+__pycache__/
+*.pyc
+mlruns/
+.pytest_cache/
+
+# Supabase Local Runtime
+supabase/.branches/
+supabase/.temp/
+
+# IDE & OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

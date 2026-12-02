@@ -1,0 +1,24 @@
+{
+  "name": "kmc-clean-city",
+  "version": "0.1.0",
+  "private": true,
+  "description": "KMC Clean City municipal sanitation, waste reporting, workforce, and GIS monitoring monorepo",
+  "workspaces": [
+    "packages/*",
+    "apps/admin-web"
+  ],
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.8"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  }
+}
