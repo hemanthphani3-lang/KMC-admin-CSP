@@ -11,7 +11,7 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
-    "build": "npm run build --workspaces --if-present"
+    "build": "npm run build --workspaces --if-present && node -e \"const fs=require('fs');if(fs.existsSync('apps/admin-web/dist')){fs.rmSync('dist',{recursive:true,force:true});fs.cpSync('apps/admin-web/dist','dist',{recursive:true});}\""
   },
   "devDependencies": {
     "typescript": "^5.9.3",
